@@ -4,12 +4,12 @@
 
 CSI Proxy organizes the functionalities it provides into different API groups, which are:
 
-- [Disk](/pkg/disk/)
-- [FileSystem](/pkg/filesystem/)
-- [iSCSI](/pkg/iscsi/) (experimental)
-- [SMB](/pkg/smb/)
-- [System](/pkg/system/) (experimental)
-- [Volume](/pkg/volume/)
+- [Disk](../pkg/disk/)
+- [FileSystem](../pkg/filesystem/)
+- [iSCSI](../pkg/iscsi/) (experimental)
+- [SMB](../pkg/smb/)
+- [System](../pkg/system/) (experimental)
+- [Volume](../pkg/volume/)
 
 Each API group defines an interface specifying its API and provides a struct implementing the interface.
 The API-level interface takes in a `HostAPI` that handles the implementation details and is only responsible for input/output checking.

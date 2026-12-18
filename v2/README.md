@@ -19,7 +19,7 @@ Recommended K8s Version: 1.23
 
 ## Usage
 
-See [usage.md](/docs/API.md) for detailed usage instructions, as well as a migration guide from v1.
+See [usage.md](docs/USAGE.md) for detailed usage instructions, as well as a migration guide from v1.
 
 ## Community, Discussion, Contribution, and Support
 
@@ -44,7 +44,7 @@ You can reach the maintainers of this project at:
 
 ### Code of Conduct
 
-Participation in the Kubernetes community is governed by the [Kubernetes Code of Conduct](code-of-conduct.md).
+Participation in the Kubernetes community is governed by the [Kubernetes Code of Conduct](../code-of-conduct.md).
 
 [owners]: https://git.k8s.io/community/contributors/guide/owners.md
 [Creative Commons 4.0]: https://git.k8s.io/website/LICENSE

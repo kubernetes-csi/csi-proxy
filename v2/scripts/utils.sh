@@ -2,7 +2,7 @@
 
 # Importing this library shouldn't have side effects
 
-pkgdir=${GOPATH}/src/github.com/kubernetes-csi/csi-proxy
+pkgdir=${GOPATH}/src/github.com/kubernetes-csi/csi-proxy/v2
 
 # current_account is the current user
 # in CI, the value is `prow`
@@ -21,7 +21,7 @@ sync_file_to_vm() {
 
 compile_csi_proxy_integration_tests() {
   echo "Compiling CSI Proxy integration tests"
-  GOOS=windows GOARCH=amd64 go test -c $pkgdir/integrationtests -o $pkgdir/bin/integrationtests.test.exe
+  GOOS=windows GOARCH=amd64 go -C $pkgdir test -c ./integrationtests -o $pkgdir/bin/integrationtests.test.exe
 }
 
 sync_csi_proxy_integration_tests() {

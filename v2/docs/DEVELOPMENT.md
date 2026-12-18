@@ -1,5 +1,7 @@
 # Development
 
+Paths in this document are relative to the `v2` directory.
+
 ## High Level Overview
 
 CSI Proxy provides a suite of utility methods for running storage operations on Windows. Related functionalities are bundled into API groups packaged together, and storage drivers import individual API groups directly.
@@ -19,7 +21,7 @@ There are unit tests scattered throughout `pkg`, but the main integration tests 
 
 Some notes about changing code:
 - Version management is done using Go module. Please follow semantic versioning conventions when making API changes.
-- Like all Kubernetes projects, CSI Proxy uses `go mod vendor`. Please run `go mod tidy && go mod vendor` to this code base's list of dependencies up to date.
+- Please run `go mod tidy` to keep this code base's list of dependencies up to date.
 - Update the unit tests in `pkg/<API group>/<API group>_test.go`.
 - Update the integration tests in `integrationtests/`.
 

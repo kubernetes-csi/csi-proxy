@@ -13,7 +13,7 @@
 
 set -euxo pipefail
 
-pkgdir=${GOPATH}/src/github.com/kubernetes-csi/csi-proxy
+pkgdir=${GOPATH}/src/github.com/kubernetes-csi/csi-proxy/v2
 source $pkgdir/scripts/utils.sh
 
 main() {
