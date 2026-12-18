@@ -1,0 +1,56 @@
+# Run integration and unit tests of the v2 library on a Windows machine
+name: Windows Tests (v2)
+on:
+  push:
+    paths:
+      - 'v2/**'
+      - '.github/workflows/windows-v2.yml'
+  pull_request:
+    paths:
+      - 'v2/**'
+      - '.github/workflows/windows-v2.yml'
+defaults:
+  run:
+    working-directory: v2
+jobs:
+  v2_integration_tests:
+    strategy:
+      matrix:
+        go: ['1.26']
+        platform: [windows-latest]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Install Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run Windows Integration Tests
+        shell: powershell
+        run: |
+          # required for running Volume and Disk tests
+          Install-WindowsFeature -name Hyper-V-PowerShell
+
+          $env:CSI_PROXY_GH_ACTIONS="TRUE"
+          # Note: checkptr is enabled by default with `-race` specified.
+          # Since Windows COM interop is called in integration tests and
+          # dereferencing pointer allocated by COM is not safe for Go,
+          # checkptr needs to be disabled for these tests to pass.
+          go test --timeout 20m -v -race -gcflags=all=-d=checkptr=0 ./integrationtests/...
+  v2_unit_tests:
+    strategy:
+      matrix:
+        go: ['1.26']
+        platform: [windows-latest]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Install Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run Windows Unit Tests
+        run: |
+          go test -v -race ./pkg/...

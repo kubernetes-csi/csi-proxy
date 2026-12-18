@@ -5,6 +5,8 @@ all: build test
 include release-tools/build.make
 
 BUILD_PLATFORMS=windows amd64 amd64 .exe
+# v2.x.y tags are for the library in v2/, so the binary's version only comes from v1 tags.
+REV=$(shell git describe --long --tags --match='v1.*' --dirty 2>/dev/null || git rev-list -n1 HEAD)
 GOPATH ?= $(shell go env GOPATH)
 REPO_ROOT = $(CURDIR)
 BUILD_DIR = bin
@@ -71,6 +73,13 @@ test-vet:
 	# TODO: After issue https://github.com/microsoft/go-winio/pull/169 is resolved, remove the filter on the test path.
 	# GO111MODULE=on go vet `find ./internal/server/ -type d -not -name server`;\
 	cd client && GO111MODULE=on go vet `go list ./... | grep -v group` && cd ../
+
+# test-vendor only checks the root module.
+.PHONY: test-vendor-v2
+test: test-vendor-v2
+test-vendor-v2:
+	@ echo; echo "### $@:"
+	@ cd v2 && ../release-tools/verify-vendor.sh
 
 # see https://github.com/golangci/golangci-lint#binary-release
 $(GOLANGCI_LINT):
