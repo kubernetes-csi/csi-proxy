@@ -62,6 +62,13 @@ func IsMountedFolder(path string) (bool, error) {
 	if err != nil && !errors.Is(err, windows.ERROR_NO_MORE_FILES) {
 		return false, err
 	}
+	if err == nil {
+		defer func() {
+			if closeErr := windows.FindClose(findHandle); closeErr != nil {
+				klog.Warningf("failed to close find handle for %s: %v", path, closeErr)
+			}
+		}()
+	}
 
 	for err == nil {
 		if findData.Reserved0&windows.IO_REPARSE_TAG_MOUNT_POINT != 0 {

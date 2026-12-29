@@ -7,10 +7,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unsafe"
 
 	"errors"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/sys/windows"
 )
 
 func TestEnsureLongPath(t *testing.T) {
@@ -533,4 +535,40 @@ func TestPathExists(t *testing.T) {
 			}
 		})
 	}
+}
+
+func processHandleCount(t *testing.T) int {
+	t.Helper()
+	proc := windows.NewLazySystemDLL("kernel32.dll").NewProc("GetProcessHandleCount")
+	var count uint32
+	r, _, err := proc.Call(uintptr(windows.CurrentProcess()), uintptr(unsafe.Pointer(&count)))
+	require.NotZero(t, r, "GetProcessHandleCount failed: %v", err)
+	return int(count)
+}
+
+func TestIsMountedFolderDoesNotLeakHandles(t *testing.T) {
+	tempDir := t.TempDir()
+	target := filepath.Join(tempDir, "target")
+	require.NoError(t, os.Mkdir(target, 0755))
+
+	// A junction is a mount point reparse tag and, unlike a symlink, needs no privileges.
+	link := filepath.Join(tempDir, "junction")
+	out, err := exec.Command("cmd", "/c", "mklink", "/J", link, target).CombinedOutput()
+	require.NoError(t, err, "failed to create junction: %s", out)
+
+	// Warm up so one-time runtime and DLL allocations are not counted.
+	mounted, err := IsMountedFolder(link)
+	require.NoError(t, err)
+	require.True(t, mounted)
+
+	const iterations = 1000
+	before := processHandleCount(t)
+	for i := 0; i < iterations; i++ {
+		_, err = IsMountedFolder(link)
+		require.NoError(t, err)
+	}
+	after := processHandleCount(t)
+
+	// Allow some slack for handles opened by the Go runtime in the background.
+	assert.Less(t, after-before, iterations/10, "IsMountedFolder leaked handles")
 }
