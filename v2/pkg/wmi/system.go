@@ -29,7 +29,7 @@ const (
 
 var (
 	BIOSSelectorList    = []string{"SerialNumber"}
-	ServiceSelectorList = []string{"DisplayName", "State", "StartMode"}
+	ServiceSelectorList = []string{"Name", "DisplayName", "State", "StartMode"}
 )
 
 type ServiceInterface interface {
@@ -160,6 +160,16 @@ func (s *Win32Service) Refresh(scope *Scope) error {
 		return err
 	}
 
+	// Keep only the latest service reference during polling. The new
+	// object was just appended to this scope by the query.
+	for i, previous := range scope.objs {
+		if previous == s.COMDispatchObject {
+			scope.objs[i] = object
+			scope.objs = scope.objs[:len(scope.objs)-1]
+			previous.release()
+			break
+		}
+	}
 	s.COMDispatchObject = object
 	return nil
 }

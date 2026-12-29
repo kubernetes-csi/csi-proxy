@@ -150,7 +150,7 @@ func (impl systemAPI) StartService(name string) error {
 		}
 
 		klog.V(6).Infof("service (%v) state check: %s => %s", service, state, newState)
-		return state == serviceStateRunning, newState, err
+		return newState == serviceStateRunning, newState, nil
 	}
 
 	return wmi.WithCOMThread(func() error {
@@ -284,6 +284,9 @@ func (impl ServiceManagerImpl) WaitUntilServiceState(scope *wmi.Scope, service w
 			}
 		case <-timeoutChan:
 			done, state, err = stateCheck(scope, service, state)
+			if err != nil || done {
+				return state, err
+			}
 			return state, errTimedOut
 		}
 	}
