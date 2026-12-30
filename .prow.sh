@@ -5,6 +5,7 @@
 # # Only these tests make sense for csi-proxy
 : ${CSI_PROW_TESTS:="unit"}
 : ${CSI_PROW_BUILD_PLATFORMS:="windows amd64 .exe"}
+: ${CSI_PROW_GO_VERSION_BUILD:="1.27.5"}
 
 . release-tools/prow.sh
 
