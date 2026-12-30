@@ -333,10 +333,10 @@ func (imp DiskAPI) GetDiskNumberWithID(page83ID string) (uint32, error) {
 
 func (imp DiskAPI) GetDiskNumberAndPage83ID(path string) (uint32, string, error) {
 	h, err := syscall.Open(path, syscall.O_RDONLY, 0)
-	defer syscall.Close(h)
 	if err != nil {
 		return 0, "", err
 	}
+	defer syscall.Close(h)
 
 	diskNumber, err := imp.GetDiskNumber(h)
 	if err != nil {
